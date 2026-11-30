@@ -31,9 +31,12 @@ const CONFIG = {
 /* Un mot par jour. Laisse "null" pour un jour pas encore écrit :
    si la case s'ouvre sans mot, elle affiche « Ton mot arrive très vite… ».
    👉 Astuce anti-triche : n'écris les mots que la veille ou le jour même.
-      Comme ça, même en fouillant le code, elle ne peut rien lire en avance. */
+      Comme ça, même en fouillant le code, elle ne peut rien lire en avance.
+   📷 Photo (facultatif) : dépose l'image dans le dépôt GitHub (en .jpg, nom sans espace)
+      puis ajoute photo: "jour3.jpg" dans le jour voulu, par exemple :
+      3: { emoji: "🌙", mot: "Ma petite étoile", texte: "Tu te souviens ?", photo: "jour3.jpg" }, */
 const MOTS = {
-  1:  { emoji: "☀️", mot: "Mon rayon de soleil", texte: "Même au Costa Rica, c'est toi qui éclaires mes journées." }, // ← exemple, remplace-le
+  1:  { emoji: "☀️", mot: "Mon rayon de soleil", texte: "Même au Costa Rica, c'est toi qui éclaires mes journées.", photo: "jour1.jpg"}, // ← exemple, remplace-le
   2:  { emoji: "🧸", mot: "Mon doudou",          texte: "Celle que j'aimerais serrer fort, là, tout de suite." },          // ← exemple, remplace-le
   3:  null,
   4:  null,
@@ -201,6 +204,18 @@ const MOTS = {
     border-radius: 22px; padding: 30px 22px 22px; text-align: center;
     box-shadow: 0 20px 50px rgba(0,0,0,.45);
     transform: translateY(24px) scale(.92); transition: transform .35s cubic-bezier(.2,1.4,.4,1);
+    max-height: calc(100dvh - 32px); overflow-y: auto;
+  }
+  .carte-photo {
+    display: block; margin: 14px auto 6px; max-width: 100%;
+    background: #fff; padding: 8px 8px 26px; border-radius: 4px;
+    box-shadow: 0 6px 18px rgba(74,13,31,.22);
+    transform: rotate(-2deg);
+  }
+  .carte-photo[hidden] { display: none; }
+  .carte-photo img {
+    display: block; max-width: 100%; max-height: 42dvh; width: auto; height: auto;
+    margin: 0 auto; border-radius: 2px;
   }
   .carte::before {
     content: ""; position: absolute; inset: 8px; border-radius: 16px;
@@ -279,6 +294,7 @@ const MOTS = {
       <button class="fermer" id="fermer" aria-label="Fermer">×</button>
       <p class="carte-jour" id="carte-jour"></p>
       <div class="carte-emoji" id="carte-emoji" aria-hidden="true"></div>
+      <figure class="carte-photo" id="carte-photo" hidden><img id="carte-photo-img" alt=""></figure>
       <h2 class="carte-mot" id="carte-mot"></h2>
       <p class="carte-texte" id="carte-texte"></p>
       <p class="carte-signature" id="carte-signature"></p>
@@ -430,6 +446,19 @@ const MOTS = {
       $("carte-emoji").textContent = "💌";
       $("carte-mot").textContent = "Ton mot arrive très vite";
       $("carte-texte").textContent = "Il est encore en train d'être écrit, avec beaucoup d'amour… Reviens un peu plus tard ❤";
+    }
+    // Photo : remplace l'emoji quand il y en a une
+    const cadre = $("carte-photo"), img = $("carte-photo-img");
+    if (m && m.photo) {
+      img.onerror = () => { cadre.hidden = true; $("carte-emoji").hidden = false; };
+      img.src = m.photo;
+      img.alt = m.mot ? "Photo : " + m.mot : "Photo";
+      cadre.hidden = false;
+      $("carte-emoji").hidden = true;
+    } else {
+      img.removeAttribute("src");
+      cadre.hidden = true;
+      $("carte-emoji").hidden = false;
     }
     $("carte-signature").textContent = "— " + CONFIG.signature;
     modal.hidden = false;
